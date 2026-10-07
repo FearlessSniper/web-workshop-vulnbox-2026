@@ -82,7 +82,7 @@ async function verifyTurnstile(token: string, remoteIp?: string): Promise<boolea
 }
 
 app.post('/visit', async (request, response) => {
-  const wantsHtml = request.accepts('html') === 'html';
+  const wantsHtml = request.get('accept')?.includes('text/html') === true;
   const challenge = String(request.body.challenge ?? '');
   const id = String(request.body.id ?? '');
   const token = String(request.body.token ?? '');

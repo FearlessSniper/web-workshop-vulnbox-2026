@@ -5,7 +5,6 @@ const pollTimeoutMs = Number(process.env.WEBHOOK_TIMEOUT_MS ?? 15000);
 
 interface WebhookToken {
   uuid: string;
-  webhook_url: string;
 }
 
 interface WebhookRequest {
@@ -17,8 +16,8 @@ async function createWebhook(): Promise<WebhookToken> {
   const response = await fetch(`${webhookApi}/token`, { method: 'POST' });
   if (!response.ok) throw new Error(`webhook creation failed: ${response.status}`);
   const result = await response.json() as Partial<WebhookToken>;
-  if (!result.uuid || !result.webhook_url) throw new Error('webhook response was incomplete');
-  return { uuid: result.uuid, webhook_url: result.webhook_url };
+  if (!result.uuid) throw new Error('webhook response was incomplete');
+  return { uuid: result.uuid };
 }
 
 async function pollForFlag(webhook: WebhookToken): Promise<string> {
@@ -41,7 +40,7 @@ export async function createAndVisit(challenge: string, payload: (webhookUrl: st
   const form = new URLSearchParams({
     title: `${challenge} solve`,
     author: 'solver',
-    body: payload(webhook.webhook_url),
+    body: payload(`${webhookApi}/${webhook.uuid}`),
   });
   const created = await fetch(`${baseUrl}/posts/${challenge}/create`, { method: 'POST', body: form, redirect: 'manual' });
   const location = created.headers.get('location');
@@ -49,7 +48,7 @@ export async function createAndVisit(challenge: string, payload: (webhookUrl: st
   const id = location.split('/').at(-1);
   const result = await fetch(`${baseUrl}/visit`, {
     method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    headers: { accept: 'application/json', 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ challenge, id: id ?? '', token }),
   });
   if (!result.ok) throw new Error(`bot visit failed: ${result.status} ${await result.text()}`);
