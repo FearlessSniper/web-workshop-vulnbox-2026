@@ -1,0 +1,40 @@
+# Blog XSS Vulnbox
+
+This is an intentionally vulnerable local CTF application. Do not deploy it
+to a network or use real secrets.
+
+## Run
+
+```sh
+npm install
+npx playwright install --with-deps chromium
+npm run dev
+```
+
+The default server is `http://127.0.0.1:3000`. Set `PORT=80` for the container.
+The development Turnstile bypass token is `ctf-development-token`; replace it
+with `DEV_TURNSTILE_TOKEN` in automated environments.
+
+## Challenges
+
+- **easy** stores and renders the body as raw HTML. The solver uses an image
+  error handler to read the bot's `ctf_flag` cookie.
+- **harder** removes only literal `script`, `onerror`, and `onload` patterns.
+  The solver uses SVG animation's `onbegin` handler, demonstrating why a
+  blacklist is not an HTML sanitizer.
+- **hard** removes script and event-handler syntax but leaves named controls.
+  The solver creates an input named `challenge`; the trusted post script reads
+  the browser's named-property global and exposes the flag when it is
+  clobbered.
+
+Run the solvers against a running server:
+
+```sh
+npm run solve:easy
+npm run solve:harder
+npm run solve:hard
+```
+
+In non-development mode, `/visit` must be connected to a real Turnstile
+verification implementation and configured secret. The development token is
+intentionally scoped to the local lab mode.

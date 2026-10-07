@@ -1,0 +1,3 @@
+- Use mount based caches for downloading packages
+- Add nginx that serves on 443, that verifies HTTPS automatically
+- Add healthcheck command to check if service is connectable on domain name with TLS
