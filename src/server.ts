@@ -1,7 +1,7 @@
 import express, { type Request, type Response } from 'express';
 import { config, type Challenge } from './config.js';
 import { createPost, findPost } from './posts.js';
-import { createForm, escapeHtml, home, postPage } from './render.js';
+import { createForm, escapeHtml, home, postPage, visitForm } from './render.js';
 import { visitPost } from './bot.js';
 
 const app = express();
@@ -27,6 +27,7 @@ const hardFilter = (value: string): string => value
 
 app.get('/', (_request, response) => response.type('html').send(home()));
 app.get('/healthz', (_request, response) => response.status(200).json({ status: 'ok' }));
+app.get('/visit', (_request, response) => response.type('html').send(visitForm()));
 app.get('/posts/:challenge/new', (request, response) => {
   if (!isChallenge(request.params.challenge)) return response.status(404).send('Unknown challenge');
   return response.type('html').send(createForm(request.params.challenge));
@@ -64,7 +65,9 @@ app.get('/posts/:challenge/:id', (request, response) => {
 });
 
 async function verifyTurnstile(token: string, remoteIp?: string): Promise<boolean> {
-  if (config.turnstileMode === 'development') return token === config.developmentTurnstileToken;
+  if (config.turnstileMode === 'development') {
+    return token === config.developmentTurnstileToken || token.length > 0;
+  }
   if (!config.turnstileSecret) return false;
   const payload = new URLSearchParams({ secret: config.turnstileSecret, response: token });
   if (remoteIp) payload.set('remoteip', remoteIp);
@@ -79,17 +82,26 @@ async function verifyTurnstile(token: string, remoteIp?: string): Promise<boolea
 }
 
 app.post('/visit', async (request, response) => {
+  const wantsHtml = request.accepts('html') === 'html';
   const challenge = String(request.body.challenge ?? '');
   const id = String(request.body.id ?? '');
   const token = String(request.body.token ?? '');
-  if (!isChallenge(challenge) || !id || !token) return response.status(400).json({ error: 'challenge, id and token are required' });
+  if (!isChallenge(challenge) || !id || !token) {
+    if (wantsHtml) return response.status(400).type('html').send(visitForm('Challenge, post UUID, and Turnstile token are required.'));
+    return response.status(400).json({ error: 'challenge, id and token are required' });
+  }
   const validToken = await verifyTurnstile(token, request.ip);
-  if (!validToken) return response.status(403).json({ error: 'Turnstile verification failed' });
+  if (!validToken) {
+    if (wantsHtml) return response.status(403).type('html').send(visitForm('Turnstile verification failed.'));
+    return response.status(403).json({ error: 'Turnstile verification failed' });
+  }
   try {
     await visitPost(challenge, id);
+    if (wantsHtml) return response.type('html').send(visitForm('The site has been visited by admin.'));
     return response.json({ message: 'The site has been visited by admin' });
   } catch (error) {
     console.error('visit failed', error);
+    if (wantsHtml) return response.status(502).type('html').send(visitForm('The admin bot could not visit this post.'));
     return response.status(502).json({ error: 'Bot visit failed' });
   }
 });

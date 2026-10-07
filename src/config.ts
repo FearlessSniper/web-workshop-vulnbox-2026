@@ -9,6 +9,7 @@ export const config = {
   databasePath: process.env.DATABASE_PATH ?? './data/blog.sqlite',
   baseUrl: process.env.BASE_URL ?? `http://127.0.0.1:${process.env.PORT ?? 3000}`,
   turnstileMode: process.env.TURNSTILE_MODE ?? 'development',
+  turnstileSiteKey: process.env.TURNSTILE_SITE_KEY ?? '1x00000000000000000000AA',
   turnstileSecret: process.env.TURNSTILE_SECRET ?? '',
   developmentTurnstileToken: process.env.DEV_TURNSTILE_TOKEN ?? 'ctf-development-token',
   botTimeoutMs: Number(process.env.BOT_TIMEOUT_MS ?? 10000),

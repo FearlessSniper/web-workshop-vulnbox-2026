@@ -13,8 +13,12 @@ npm run dev
 
 The default server is `http://127.0.0.1:3000`. Set `PORT=80` for the container.
 The lightweight health endpoint is `GET /healthz`.
-The development Turnstile bypass token is `ctf-development-token`; replace it
-with `DEV_TURNSTILE_TOKEN` in automated environments.
+The `/visit` page renders the Cloudflare Turnstile widget. Configure its public
+site key with `TURNSTILE_SITE_KEY`; the default is Cloudflare's documented test
+site key. The widget writes its token to the form automatically, so users do
+not manually type CAPTCHA text.
+In development mode, a non-empty widget token is accepted for interactive
+testing; automated solvers may continue using `DEV_TURNSTILE_TOKEN`.
 
 The Dockerfile uses BuildKit cache mounts for npm packages and Playwright's
 Chromium downloads. Build with BuildKit enabled:
