@@ -58,3 +58,12 @@ npm run solve:hard
 In non-development mode, `/visit` must be connected to a real Turnstile
 verification implementation and configured secret. The development token is
 intentionally scoped to the local lab mode.
+
+The `/visit` endpoint never returns challenge flags. A successful request only
+returns `{"message":"The site has been visited by admin"}`. The solve scripts
+create a unique webhook.site collector per run, embed that URL in the exploit
+payload, and poll the collector for the flag after the bot visits the post.
+Set `WEBHOOK_TIMEOUT_MS` to adjust the bounded polling window. This sends CTF
+flags to a third-party service; replace the webhook provider in
+`scripts/solve-common.ts` with a compatible self-hosted collector in
+environments where that is not acceptable.

@@ -1,2 +1,2 @@
 import { createAndVisit } from './solve-common.js';
-await createAndVisit('hard', `<input name="challenge" value="dom-clobber">`);
+await createAndVisit('hard', (url) => `<input name="challenge" value="${url}">`);

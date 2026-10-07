@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 import { config, type Challenge } from './config.js';
 
-export async function visitPost(challenge: Challenge, id: string): Promise<string> {
+export async function visitPost(challenge: Challenge, id: string): Promise<void> {
   const browser = await chromium.launch({ headless: true });
   try {
     const context = await browser.newContext();
@@ -17,7 +17,6 @@ export async function visitPost(challenge: Challenge, id: string): Promise<strin
       waitUntil: 'networkidle',
       timeout: config.botTimeoutMs,
     });
-    return await page.evaluate(() => String((window as Window & { __ctfResult?: unknown }).__ctfResult ?? ''));
   } finally {
     await browser.close();
   }

