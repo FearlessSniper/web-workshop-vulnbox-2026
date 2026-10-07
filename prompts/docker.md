@@ -1,3 +1,2 @@
-- Use mount based caches for downloading packages
-- Add nginx that serves on 443, that verifies HTTPS automatically
+- Use mount based caches for downloading packages, especially for playwright
 - Add healthcheck command to check if service is connectable on domain name with TLS

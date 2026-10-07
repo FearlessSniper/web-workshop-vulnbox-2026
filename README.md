@@ -12,8 +12,28 @@ npm run dev
 ```
 
 The default server is `http://127.0.0.1:3000`. Set `PORT=80` for the container.
+The lightweight health endpoint is `GET /healthz`.
 The development Turnstile bypass token is `ctf-development-token`; replace it
 with `DEV_TURNSTILE_TOKEN` in automated environments.
+
+The Dockerfile uses BuildKit cache mounts for npm packages and Playwright's
+Chromium downloads. Build with BuildKit enabled:
+
+```sh
+DOCKER_BUILDKIT=1 docker build -t blog-xss-vulnbox .
+```
+
+The image health check calls Express directly at `/healthz` and can be
+inspected with:
+
+```sh
+docker inspect --format '{{json .State.Health}}' <container>
+```
+
+The image intentionally serves HTTP only. If HTTPS is required, terminate TLS
+outside the container using an ingress controller, reverse proxy, load
+balancer, or managed platform certificate service, then proxy to the
+container's HTTP port.
 
 ## Challenges
 

@@ -26,6 +26,7 @@ const hardFilter = (value: string): string => value
   .replaceAll(/\bon\w+\s*=/gi, '');
 
 app.get('/', (_request, response) => response.type('html').send(home()));
+app.get('/healthz', (_request, response) => response.status(200).json({ status: 'ok' }));
 app.get('/posts/:challenge/new', (request, response) => {
   if (!isChallenge(request.params.challenge)) return response.status(404).send('Unknown challenge');
   return response.type('html').send(createForm(request.params.challenge));
