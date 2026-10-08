@@ -5,3 +5,6 @@ data
 .env
 test
 prompts/
+*.md
+.dockerignore
+Dockerfile

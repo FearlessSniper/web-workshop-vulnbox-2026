@@ -10,7 +10,9 @@
     "test": "vitest run",
     "solve:easy": "tsx scripts/solve-easy.ts",
     "solve:harder": "tsx scripts/solve-harder.ts",
-    "solve:hard": "tsx scripts/solve-hard.ts"
+    "solve:hard": "tsx scripts/solve-hard.ts",
+    "load-env": "set -a && . .env && set +a",
+    "build-image": "docker build -t web-workshop-vulnbox-2026 --platform linux/amd64 --build-arg TURNSTILE_SITE_KEY=$TURNSTILE_SITE_KEY --build-arg TURNSTILE_SECRET=$TURNSTILE_SECRET ."
   },
   "dependencies": {
     "better-sqlite3": "^11.8.1",

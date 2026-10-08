@@ -7,7 +7,8 @@ const requiredFlag = (name: string, fallback: string): string => process.env[nam
 export const config = {
   port: Number(process.env.PORT ?? 3000),
   databasePath: process.env.DATABASE_PATH ?? './data/blog.sqlite',
-  baseUrl: process.env.BASE_URL ?? `http://127.0.0.1:${process.env.PORT ?? 3000}`,
+  // baseUrl: process.env.BASE_URL ?? `http://127.0.0.1:${process.env.PORT ?? 3000}`,
+  baseUrl: `http://127.0.0.1:${process.env.PORT ?? 3000}`,
   turnstileMode: process.env.TURNSTILE_MODE ?? 'development',
   turnstileSiteKey: process.env.TURNSTILE_SITE_KEY ?? '1x00000000000000000000AA',
   turnstileSecret: process.env.TURNSTILE_SECRET ?? '',
