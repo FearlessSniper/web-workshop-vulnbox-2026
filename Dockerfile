@@ -12,7 +12,8 @@ FROM node:22-bookworm-slim AS runner
 ARG TURNSTILE_SITE_KEY
 ARG TURNSTILE_SECRET
 WORKDIR /app
-RUN --mount=type=cache,target=/root/.cache/ms-playwright \
+RUN --mount=type=cache,target=/var/cache/apt/archives/ \
+    --mount=type=cache,target=/var/lib/apt/lists/ \
     npx playwright install --with-deps chromium
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/dist ./dist
