@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 ARG TURNSTILE_SITE_KEY
 ARG TURNSTILE_SECRET
-FROM node:22-bookworm-slim AS builder
+FROM node:22-bookworm AS builder
 
 WORKDIR /app
 COPY . .

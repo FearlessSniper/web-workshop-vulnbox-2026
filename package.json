@@ -15,7 +15,7 @@
     "build-image": "docker build -t web-workshop-vulnbox-2026 --platform linux/amd64 --build-arg TURNSTILE_SITE_KEY=$TURNSTILE_SITE_KEY --build-arg TURNSTILE_SECRET=$TURNSTILE_SECRET ."
   },
   "dependencies": {
-    "better-sqlite3": "^11.8.1",
+    "better-sqlite3": "^13.0.3",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "playwright": "^1.49.1"
